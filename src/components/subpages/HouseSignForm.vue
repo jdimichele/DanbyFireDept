@@ -200,7 +200,7 @@
           <!-- Payment Options radio buttons -->
           <div class="sm:flex pb-2 ml-10">
             <div>
-              <label class="text-base">Payment Options:</label>
+              <label class="text-base">Payment Options: <strong>$18 per sign, $7 per post</strong>.</label>
               <div class="flex">
                 <div class="inline-flex">
                   <div class="pr-5">
@@ -386,8 +386,8 @@ export default {
   },
   computed: {
     totalPrice() {
-      const signsCost = this.numberOfSigns * 12
-      const postsCost = this.numberOfPosts * 5
+      const signsCost = this.numberOfSigns * 18
+      const postsCost = this.numberOfPosts * 7
       return signsCost + postsCost
     }
   }
