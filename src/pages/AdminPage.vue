@@ -1,34 +1,36 @@
 <template>
-  <div>
-    <router-link to="/">
-      <img
-        class="sm:h-40"
-        :src="'../assets/danbybadge.png'"
-        alt="Image of the Danby Volunteer Fire Company badge."
-      />
-    </router-link>
+  <div class="py-10">
+    <div class="flex justify-center items-center">
+      <router-link to="/">
+        <img
+          class="h-40"
+          :src="'../assets/danbybadge.png'"
+          alt="Image of the Danby Volunteer Fire Company badge."
+        />
+      </router-link>
+    </div>
     <div class="overflow-hidden flex h-1/2 justify-center self-center m-auto w-11/12">
       <form class="flex relative px-10 py-0 flex-col items-center justify-center flex-1">
         <div class="w-11/12 max-w-2xl">
           <div class="relative flex justify-center items-center mb-3">
             <input
-              class="w-full border-none py-4 pr-4 pl-8"
+              class="w-full rounded-md border-none"
               type="text"
-              placeholder="Admin Email"
+              placeholder="Email"
               v-model="email"
             />
             <Email class="w-3 absolute left-1" />
           </div>
           <div class="relative flex justify-center items-center mb-3">
             <input
-              class="w-full border-none py-4 pr-4 pl-8"
+              class="w-full rounded-md border-none py-4 pr-4 pl-8"
               type="password"
               placeholder="Password"
               v-model="password"
             />
             <Password class="w-3 absolute left-1" />
           </div>
-          <p v-show="error">{{ errorMsg }}</p>
+          <p class=" text-red-600" v-show="error">{{ errorMsg }}</p>
         </div>
         <div class="flex items-center justify-center pb-3">
           <button
@@ -46,39 +48,36 @@
 </template>
 
 <script>
-// import Email from '../assets/icons/envelope-regular.vue'
-// import Password from '../assets/icons/lock-alt-solid.vue'
-// import firebase from 'firebase/app'
-// import 'firebase/auth'
+import Email from '../assets/icons/envelope-regular.vue'
+import Password from '../assets/icons/lock-alt-solid.vue'
+import { signInWithEmailAndPassword } from 'firebase/auth'
 
-// export default {
-//   components: {
-//     Email,
-//     Password
-//   },
-//   data() {
-//     return {
-//       email: '',
-//       password: '',
-//       error: null,
-//       errorMsg: ''
-//     }
-//   },
-//   methods: {
-//     login() {
-//       firebase
-//         .auth()
-//         .signInWithEmailAndPassword(this.email, this.password)
-//         .then(() => {
-//           this.$router.push({ name: 'AdminDash' })
-//           this.error = false
-//           this.errorMsg = ''
-//         })
-//         .catch((err) => {
-//           this.error = true
-//           this.errorMsg = err.message
-//         })
-//     }
-//   }
-// }
+export default {
+  components: {
+    Email,
+    Password
+  },
+  data() {
+    return {
+      email: '',
+      password: '',
+      error: null,
+      errorMsg: ''
+    }
+  },
+  methods: {
+    login() {
+      signInWithEmailAndPassword(this.email, this.password)
+        .then(() => {
+          this.$router.push({ name: 'AdminDash' })
+          this.error = false
+          this.errorMsg = ''
+        })
+        .catch((err) => {
+          this.error = true
+          this.errorMsg = err.message
+        })
+    }
+  }
+}
 </script>

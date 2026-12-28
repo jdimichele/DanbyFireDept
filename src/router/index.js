@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-// import firebase from "firebase/app";
-// import "firebase/auth";
+import { getAuth } from 'firebase/auth'
 
 import HomePage from '../pages/HomePage.vue'
 import AboutPage from '../pages/AboutPage.vue'
@@ -178,26 +177,27 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-// router.beforeEach(async (to, from, next) => {
-//   let user = firebase.auth().currentUser;
-//   let admin = null;
-//   if (user) {
-//     let token = await user.getIdTokenResult();
-//     admin = token.claims.admin;
-//   }
-//   if (to.matched.some((res) => res.meta.requiresAuth)) {
-//     if (user) {
-//       if (to.matched.some((res) => res.meta.requiresAdmin)) {
-//         if (admin) {
-//           return next();
-//         }
-//         return next({ name: "Home" });
-//       }
-//       return next();
-//     }
-//     return next({ name: "Home" });
-//   }
-//   return next();
-// });
+router.beforeEach(async (to, from, next) => {
+  let auth = getAuth();
+  let user = auth.currentUser;
+  let admin = null;
+  if (user) {
+    let token = await user.getIdTokenResult();
+    admin = token.claims.admin;
+  }
+  if (to.matched.some((res) => res.meta.requiresAuth)) {
+    if (user) {
+      if (to.matched.some((res) => res.meta.requiresAdmin)) {
+        if (admin) {
+          return next();
+        }
+        return next({ name: "Home" });
+      }
+      return next();
+    }
+    return next({ name: "Home" });
+  }
+  return next();
+});
 
 export default router
