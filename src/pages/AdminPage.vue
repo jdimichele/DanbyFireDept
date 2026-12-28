@@ -1,17 +1,9 @@
 <template>
-<<<<<<< HEAD
   <div class="py-10">
     <div class="flex justify-center items-center">
       <router-link to="/">
         <img
           class="h-40"
-=======
-  <div>
-    <div class="flex md:flex justify-center md:justify-center items-center md:items-center">
-      <router-link to="/">
-        <img
-          class="sm:h-40 m-3"
->>>>>>> 277b28f75b44926e78e683e44012a80e8f3af2fa
           :src="'../assets/danbybadge.png'"
           alt="Image of the Danby Volunteer Fire Company badge."
         />
@@ -56,15 +48,9 @@
 </template>
 
 <script>
-<<<<<<< HEAD
 import Email from '../assets/icons/envelope-regular.vue'
 import Password from '../assets/icons/lock-alt-solid.vue'
 import { signInWithEmailAndPassword } from 'firebase/auth'
-=======
-import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
-import Email from '../assets/icons/envelope-regular.vue'
-import Password from '../assets/icons/lock-alt-solid.vue'
->>>>>>> 277b28f75b44926e78e683e44012a80e8f3af2fa
 
 export default {
   components: {
@@ -80,14 +66,8 @@ export default {
     }
   },
   methods: {
-<<<<<<< HEAD
     login() {
       signInWithEmailAndPassword(this.email, this.password)
-=======
-    async login() {
-      const auth = getAuth();
-      await signInWithEmailAndPassword(auth, this.email, this.password)
->>>>>>> 277b28f75b44926e78e683e44012a80e8f3af2fa
         .then(() => {
           this.$router.push({ name: 'AdminDash' })
           this.error = false

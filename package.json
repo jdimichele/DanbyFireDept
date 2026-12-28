@@ -11,12 +11,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-<<<<<<< HEAD
     "firebase": "^13.5.1",
-=======
-    "firebase": "^12.8.0",
-    "firebase-tools": "^15.11.0",
->>>>>>> 277b28f75b44926e78e683e44012a80e8f3af2fa
     "vue": "^3.4.29",
     "vue-router": "^4.3.3",
     "vuex": "^4.1.0"
