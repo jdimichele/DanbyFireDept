@@ -8,12 +8,6 @@
       <router-link to="/new-post">Post New Blog</router-link>
     </div>
     <div>Upload New Photos</div>
-    <div class="indicator">
-      <span class="indicator-item badge bg-danby-red" v-if="newAppNotification"
-        ><h2 class="text-white font-bold">!</h2></span
-      >
-      <button @click="viewApplications">Applications</button>
-    </div>
   </div>
 </template>
 

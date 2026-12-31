@@ -14,7 +14,7 @@
         <div class="w-11/12 max-w-2xl">
           <div class="relative flex justify-center items-center m-3">
             <input
-              class="w-full rounded-md border-none"
+              class="w-full rounded-md border-none py-4 pr-4 pl-8"
               type="text"
               placeholder="Email"
               v-model="email"
@@ -50,7 +50,7 @@
 <script>
 import Email from '../assets/icons/envelope-regular.vue'
 import Password from '../assets/icons/lock-alt-solid.vue'
-import { signInWithEmailAndPassword } from 'firebase/auth'
+import { signInWithEmailAndPassword, getAuth } from 'firebase/auth'
 
 export default {
   components: {
@@ -66,10 +66,11 @@ export default {
     }
   },
   methods: {
-    login() {
-      signInWithEmailAndPassword(this.email, this.password)
+    async login() {
+      const auth = getAuth();
+      await signInWithEmailAndPassword(auth, this.email, this.password)
         .then(() => {
-          this.$router.push({ name: 'AdminDash' })
+          this.$router.push({name: 'AdminDash'});
           this.error = false
           this.errorMsg = ''
         })

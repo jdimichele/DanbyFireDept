@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { getAuth } from 'firebase/auth'
+import { onAuthStateChanged } from 'firebase/auth'
+import { doc, getDoc } from 'firebase/firestore'
+import { db, auth } from '../firebase.js'
 
 import HomePage from '../pages/HomePage.vue'
 import AboutPage from '../pages/AboutPage.vue'
@@ -10,14 +12,16 @@ import ContactPage from '../pages/ContactPage.vue'
 import CalendarPage from '../pages/CalendarPage.vue'
 import AdminPage from '../pages/AdminPage.vue'
 
+
 /* Breaking out subpages into lazy loaded routes. */
 const VolunteerRoles = () => import('../components/subpages/VolunteerRoles.vue')
 const VolunteerApplication = () => import('../components/subpages/VolunteerApplication.vue')
 const HouseSignForm = () => import('../components/subpages/HouseSignForm.vue')
 const HouseSignInfo = () => import('../components/subpages/HouseSignInfo.vue')
-const NYBurnBanInfo = () => import ('../components/subpages/NYBurnBanInfo.vue')
+const NYBurnBanInfo = () => import('../components/subpages/NYBurnBanInfo.vue')
+const AdminDashboard = () => import('../components/subpages/admin/AdminDashboard.vue')
+const BlogList = () => import('../components/subpages/BlogList.vue')
 const NotFound = () => import('../components/interactive/NotFound.vue')
-const AdminDashboard = () => import('../pages/AdminDashboard.vue')
 
 const routes = [
   {
@@ -39,6 +43,15 @@ const routes = [
     component: AboutPage,
     meta: {
       title: 'About Us',
+      requiresAuth: false
+    }
+  },
+  {
+    path: '/blog',
+    name: 'blog',
+    component: BlogList,
+    meta: {
+      title: 'Blog',
       requiresAuth: false
     }
   },
@@ -150,8 +163,7 @@ const routes = [
     component: AdminPage,
     meta: {
       title: 'Admin',
-      requiresAuth: false,
-      requiresAdmin: false
+      requiresAuth: false
     }
   },
   {
@@ -160,11 +172,32 @@ const routes = [
     component: AdminDashboard,
     meta: {
       title: 'Dashboard',
-      requiresAuth: true,
-      requiresAdmin: true
+      requiresAuth: true
     }
   }
 ]
+
+let authReadyPromise
+
+function waitForAuthUser() {
+  if (!authReadyPromise) {
+    authReadyPromise = new Promise((resolve) => {
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        unsubscribe()
+        resolve(user)
+      })
+    })
+  }
+  return authReadyPromise
+}
+
+async function isAdminUser(user) {
+  if (!user) {
+    return false
+  }
+  const adminSnap = await getDoc(doc(db, 'admins', user.uid))
+  return adminSnap.exists()
+}
 
 const router = createRouter({
   history: createWebHistory(),
@@ -172,32 +205,20 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to) => {
   document.title = `${to.meta.title} | DVFC`
-  next()
-})
 
-router.beforeEach(async (to, from, next) => {
-  let auth = getAuth();
-  let user = auth.currentUser;
-  let admin = null;
-  if (user) {
-    let token = await user.getIdTokenResult();
-    admin = token.claims.admin;
-  }
-  if (to.matched.some((res) => res.meta.requiresAuth)) {
-    if (user) {
-      if (to.matched.some((res) => res.meta.requiresAdmin)) {
-        if (admin) {
-          return next();
-        }
-        return next({ name: "Home" });
-      }
-      return next();
+  if (to.meta?.requiresAuth) {
+    const user = await waitForAuthUser()
+    if (!user) {
+      return { name: 'admin', query: { redirect: to.fullPath } }
     }
-    return next({ name: "Home" });
+
+    const admin = await isAdminUser(user)
+    if (!admin) {
+      return { name: 'home' }
+    }
   }
-  return next();
-});
+})
 
 export default router

@@ -7,19 +7,36 @@
     >
       <div class="carousel w-full h-full">
         <img
+          v-if="carouselImages.length"
           :src="carouselImages[currentImageIndex]"
-          alt="Carousel Image"
           class="w-full object-cover h-auto max-h-96"
         />
+        <div
+          v-else
+          class="w-full h-full flex items-center justify-center bg-base-200 text-sm opacity-70"
+        >
+          {{ isLoadingImages ? 'Loading photos...' : 'No photos available.' }}
+        </div>
       </div>
       <button
+        v-if="carouselImages.length > 1"
+        type="button"
         @click="prevImage"
-        class="absolute transform fa-solid fa-chevron-left items-center justify-center rounded-full h-10 w-10 bg-opacity-75 bg-danby-yellow left-2 top-1/2 -translate-y-1/2"
-      ></button>
+        aria-label="Previous image"
+        class="absolute flex items-center justify-center rounded-full h-10 w-10 bg-opacity-75 bg-danby-yellow left-2 top-1/2 -translate-y-1/2"
+      >
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+
       <button
+        v-if="carouselImages.length > 1"
+        type="button"
         @click="nextImage"
-        class="absolute transform fa-solid fa-chevron-right items-center justify-center rounded-full h-10 w-10 bg-opacity-75 bg-danby-yellow right-2 top-1/2 -translate-y-1/2"
-      ></button>
+        aria-label="Next image"
+        class="absolute flex items-center justify-center rounded-full h-10 w-10 bg-opacity-75 bg-danby-yellow right-2 top-1/2 -translate-y-1/2"
+      >
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
     </div>
 
     <div
@@ -146,7 +163,6 @@
 
     <div class="col-span-5 row-span-5 sm:col-span-2 sm:grid-rows-1 sm:row-span-1 order-5">
       <h1 class="font-bold flex-grow border-b-2 ml-5 mr-10 border-danby-red">Who We Are</h1>
-      <!-- {{ currentYear }} will need to be added back in January, 2025 -->
       <h1 class="underline text-center">{{ currentYear }} Officers:</h1>
       <div class="flex flex-col">
         <div class="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -223,51 +239,65 @@
 </template>
 
 <script>
+import { ref as storageRef, listAll, getDownloadURL } from 'firebase/storage'
+import { storage } from '../firebase'
+
 export default {
   data() {
     return {
-      carouselImages: [
-        'all_trucks',
-        'DSC_5444',
-        'DSC_5465',
-        'DSC_05499',
-        'DSC_5560',
-        'DSC_05569',
-        'DSC_5609',
-        'DSC_6096',
-        'DSC_6146',
-        'pancakes'
-      ],
+      carouselImages: [],
       currentImageIndex: 0,
-      currentYear: new Date().getFullYear()
+      currentYear: new Date().getFullYear(),
+      autoScrollInterval: null,
+      isLoadingImages: true
     }
   },
-  mounted() {
-    const images = import.meta.glob('../assets/*.png')
-    const loadedImages = []
-
-    for (const path in images) {
-      images[path]().then((mod) => {
-        loadedImages.push(mod.default || mod)
-        this.carouselImages = loadedImages
-      })
-    }
+  async mounted() {
+    await this.loadCarouselImages()
 
     this.startAutoScroll()
   },
   methods: {
+    async loadCarouselImages() {
+      this.isLoadingImages = true
+      try {
+        const folderRef = storageRef(storage, 'about-carousel')
+        const result = await listAll(folderRef)
+
+        const sortedItems = [...result.items].sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { numeric: true })
+        )
+
+        const urls = await Promise.all(sortedItems.map((itemRef) => getDownloadURL(itemRef)))
+        this.carouselImages = urls
+        this.currentImageIndex = 0
+      } catch (err) {
+        console.error('Failed to load images: ', err)
+      } finally {
+        this.isLoadingImages = false
+      }
+    },
+
     nextImage() {
+      if (!this.carouselImages.length) return
       this.currentImageIndex = (this.currentImageIndex + 1) % this.carouselImages.length
     },
+
     prevImage() {
+      if (!this.carouselImages.length) return
       this.currentImageIndex =
         (this.currentImageIndex - 1 + this.carouselImages.length) % this.carouselImages.length
     },
+
     startAutoScroll() {
+      this.stopAutoScroll()
       this.autoScrollInterval = setInterval(this.nextImage, 5000)
     },
     stopAutoScroll() {
-      clearInterval(this.autoScrollInterval)
+      if (this.autoScrollInterval) {
+        clearInterval(this.autoScrollInterval)
+        this.autoScrollInterval = null
+      }
     }
   },
   beforeUnmount() {

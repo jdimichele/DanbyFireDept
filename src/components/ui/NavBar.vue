@@ -4,8 +4,24 @@
       <div v-show="!mobile" class="md:menu-horizontal p-0">
         <div class="px-1"><router-link to="/">Home</router-link></div>
         |
-        <div class="px-1">
-          <router-link to="/about">About Us</router-link>
+        <div class="px-1" @mouseover="aboutHover = true" @mouseleave="aboutHover = false">
+          <router-link to="/about" class="flex items-center justify-center"
+            >About Us
+            <svg xmlns="http://www.w3.org/2000/svg" class="fill-current w-5 h-5">
+              <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" /></svg
+          ></router-link>
+          <div
+            v-if="aboutHover"
+            class="absolute z-10 px-12 py-6 block backdrop-blur-3xl rounded-md"
+          >
+            <span>
+              <div class="transition duration-300 ease-in-out transform hover:-translate-y-1">
+                <router-link to="/blog" class="hover:text-danby-yellow text-lg"
+                  >Blogs</router-link
+                >
+              </div>
+            </span>
+          </div>
         </div>
         |
         <div class="px-1" @mouseover="safetyHover = true" @mouseleave="safetyHover = false">
@@ -34,7 +50,9 @@
             </span>
             <span>
               <div class="transition duration-300 ease-in-out transform hover:-translate-y-1">
-                <router-link to="/safety/new-york-annual-burn-ban" class="hover:text-danby-yellow text-lg"
+                <router-link
+                  to="/safety/new-york-annual-burn-ban"
+                  class="hover:text-danby-yellow text-lg"
                   >New York Annual Burn Ban</router-link
                 >
               </div>
@@ -118,12 +136,25 @@
             >Home</router-link
           >
         </li>
-        <li class="uppercase p-4 ml-6">
+        <li @click="isOpen = !isOpen" class="uppercase p-4 ml-6">
           <router-link
             to="/about"
             class="hover:text-danby-yellow text-sm transition-all duration-500 ease-in-out pb-1 bottom-1 border-solid border-transparent text-black"
-            >About Us</router-link
-          >
+            >About Us
+            <svg xmlns="http://www.w3.org/2000/svg" class="fill-current w-5 h-5">
+              <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" /></svg
+          ></router-link>
+        </li>
+        <li v-if="isOpen">
+          <div>
+            <li class="uppercase p-4 ml-12">
+              <router-link
+                to="/blog"
+                class="hover:text-danby-yellow items-center text-sm transition-all duration-500 ease-in-out pb-1 bottom-1 border-solid border-transparent text-black"
+                >Blog</router-link
+              >
+            </li>
+          </div>
         </li>
         <li @click="isOpen = !isOpen" class="uppercase p-4 ml-6">
           <router-link
@@ -210,6 +241,7 @@ export default {
   data() {
     return {
       isOpen: false,
+      aboutHover: false,
       volunteerHover: false,
       safetyHover: false,
       mobile: null,
